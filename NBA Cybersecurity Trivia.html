@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NBA Cybersecurity Trivia</title>
+<meta name="claude:search" content="A 20-question basketball-themed cybersecurity quiz game. Players pick answers, see right or wrong right away, and get a number grade out of 100 with a review of missed questions. Styled like an arena scoreboard.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--bg:#f3f5f8;--card:#fff;--ink:#14213d;--line:#c9d1de;--ball:#b9480c;--good:#146c43;--bad:#b02a37;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000000;--card:#000000;--ink:#eef2fa;--line:#3a476b;--ball:#ff9552;--good:#65d69e;--bad:#ff8b94}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1830;--card:#19233f;--ink:#eef2fa;--line:#3a476b;--ball:#ff0000;--good:#65d69e;--bad:#ff8b94}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Barlow,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px}
+h1,h2,.board,.big{font-family:"Brock bold",Impact,sans-serif}
+h1{font-size:2.2rem;line-height:1;margin:.2em 0 .5em}
+h2{font-size:1.5rem;line-height:1.15}
+.board{display:flex;justify-content:space-between;background:#14213d;color:#ffb347;padding:10px 16px;border-bottom:5px solid var(--ball);border-radius:6px 6px 0 0;font-size:1.3rem;font-variant-numeric:tabular-nums}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;width:100%;text-align:left;margin:5px 0}
+button:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+button:disabled{cursor:default}
+button.good{border-color:var(--good);color:var(--good);font-weight:600}
+button.bad{border-color:var(--bad);color:var(--bad);font-weight:600}
+button.go{background:#14213d;color:#fff;border-color:var(--ball);text-align:center;font-weight:600;margin-top:14px}
+.big{font-size:6rem;line-height:1;color:var(--ball);margin:.2em 0 0}
+li{margin-bottom:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>NBA Cybersecurity Trivia</h1>
+<div id="app"></div>
+</main>
+<script>
+// [title, question, options, correct index]
+const Q=[
+["The Fourth-Quarter Log Dump","During a tight game in Boston, an analyst sees a sudden after-hours export of ticket-holder records from an arena server. Under the CISSP domains, which domain primarily covers investigating this incident and running post-breach forensics?",["Asset security","Security operations","Software development security","Communication and network security"],1],
+["Draft Lottery Leak Risk","A front office stores lottery-ball simulations and trade-target memos under an NDA. How should those files be classified?",["Public","Internal-only","Confidential","Low-level"],2],
+["Legacy Jumbotron Patch","A championship arena still relies on an unsupported legacy OS to drive its scoreboard controller because replacing it mid-season would halt broadcasts. Which risk management strategy best describes leaving it running to preserve operations?",["Avoidance","Acceptance","Transference","Mitigation"],1],
+["Courtside Camera Feed","A live 4K broadcast feed from under the basket prioritizes low latency over guaranteed packet retransmission. Which transport protocol fits that traffic?",["TCP","UDP","ARP","ICMP"],1],
+["Locker Room Switch Check","A network engineer inspects a switch’s MAC address table to see which port a visiting scout’s tablet connected to. Which OSI layer are they working on?",["Layer 1 (Physical)","Layer 2 (Data Link)","Layer 3 (Network)","Layer 6 (Presentation)"],1],
+["Shot-Clock Hop Counter","A diagnostic packet sent between two arena routers gets discarded because a header counter reaches zero, triggering an ICMP Time Exceeded reply. Which IPv4 field hit zero?",["Flags","Protocol","Time to Live (TTL)","Header checksum"],2],
+["Smart Arena Addressing","Why is IPv6 recommended for massive deployments like connected seats and sensors?",["It uses 4-byte decimal addresses to simplify NAT","It expands address space to 16 bytes and avoids private address collisions","It replaces routers with hubs at Layer 2","It removes the need for encryption at higher layers"],1],
+["Two-Way Contract Vault","Players’ SSNs, bank routing numbers, and medical injury reports sit in a league portal. What umbrella category do these fall under?",["Public data","Sensitive data","Physical assets","Residual risk"],1],
+["Scouting Portal Loop","An analyst loops through blocked_ips = [\"10.0.1.5\", \"10.0.1.9\", \"10.0.1.12\"] and runs if ip == \"10.0.1.9\": break before print(ip). What gets printed?",["All three IPs","10.0.1.5 and 10.0.1.12","Only 10.0.1.5","Nothing (syntax error)"],2],
+["Cloud Playbook Responsibility","A franchise builds a custom film-tagging app on a PaaS provider. Under the shared responsibility model, what remains primarily the franchise’s job?",["Physical cooling in the provider’s data center","Host OS patching on shared servers","Securing the app they build, IAM, and data handling","Replacing ISP coaxial cables"],2],
+["The Cap-Space Firewall","A front office configures an egress rule so the salary-cap spreadsheet server can only talk to the league’s verified accounting API. Which security principle are they putting into practice?",["Least privilege","Fail open","Full mesh","Alert fatigue"],0],
+["Two-Way Contract Phishing","A rookie receives an urgent email claiming to be from the Players Association, asking for his login code to “unlock his signing bonus.” What tactic is being used?",["SQL injection","Social engineering","ARP spoofing","Port scanning"],1],
+["Back-to-Back Ransomware Drill","During a road trip, a franchise’s ticketing database is encrypted by ransomware. The IT team restores clean backups and switches to offline box-office check-ins so fans can still enter. What two plans are working together?",["Threat modeling and NAT","Business continuity and disaster recovery","Asset inventory and hashing","Penetration testing and VLANs"],1],
+["Summer League Log Gaps","After a data leak in Las Vegas, investigators realize the Wi-Fi controller wasn’t retaining authentication logs for more than two hours. Which risk area does this highlight?",["Logging and monitoring failures","Broken object-level CSS","Physical keycard cloning","Over-provisioned RAM"],0],
+["Preseason App Patch","Before opening night, QA catches an outdated third-party library inside the team’s mobile merch store that has a known remote-code flaw. Which risk category does that match?",["Vulnerable and outdated components","Insider threat","Data at rest","Clean-desk policy"],0],
+["Load-Management Token Check","A coach’s tablet stays logged into the injury-report portal even after a staffer leaves the arena and forgets to lock it. Which control would best reduce this exposure?",["Short session timeouts and MFA","Disabling HTTPS","Switching from WPA3 to an open SSID","Using a hub instead of a switch"],0],
+["Trade-Deadline API Proxy","An attacker tricks a scouting web app into querying an internal metadata endpoint (169.254.x.x) that was never meant to be reachable from user input. What vulnerability is this?",["Cross-site scripting (XSS)","Server-side request forgery (SSRF)","Man-in-the-middle downgrade","Dictionary brute force"],1],
+["Bench-Mob Python Check","A security script stores approved analyst badges in a collection that cannot be accidentally modified at runtime and ignores duplicates. Which Python data type fits best?",["Mutable list","Frozenset","Unquoted float","Raw comment"],1],
+["Arena Broadcast Replay","A replay engineer checks whether an incoming telemetry packet’s header was altered in transit before updating the live win-probability graphic. Which mechanism helps detect tampering?",["Checksum / cryptographic integrity check","Broadcast storm","MAC address flushing","Default credentials"],0],
+["All-Star Vendor Audit","A league hires a third-party analytics startup to process tracking cameras across 30 arenas. What risk should legal and security evaluate first?",["Third-party / supply-chain risk","CRT monitor flicker","PS/2 keyboard lag","Dial-up tone handshakes"],0]];
+const app=document.getElementById('app');
+let i,right,missed;
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function start(){i=0;right=0;missed=[];ask()}
+function ask(){
+  const [t,q,o,a]=Q[i];
+  const board=el('div','','board'),score=el('span','Score '+right*5);
+  board.append(el('span','Question '+(i+1)+' of 20'),score);
+  app.replaceChildren(board,el('h2',t),el('p',q));
+  const status=el('p','');status.setAttribute('role','status');
+  const btns=o.map((text,n)=>{
+    const b=el('button',(n+1)+'.  '+text);
+    b.onclick=()=>{
+      btns.forEach(x=>x.disabled=true);
+      btns[a].classList.add('good');btns[a].textContent+='  ✓';
+      if(n===a){right++;status.textContent='Correct. +5 points'}
+      else{b.classList.add('bad');b.textContent+='  ✗';missed.push(i);status.textContent='Missed. The answer is number '+(a+1)+'.'}
+      score.textContent='Score '+right*5;
+      const next=el('button',i<19?'Next question':'See my grade','go');
+      next.onclick=()=>{i++;i<20?ask():end();scrollTo(0,0)};
+      app.append(next);
+    };
+    return b;
+  });
+  app.append(...btns,status);
+}
+function end(){
+  const s=right*5;
+  const note=s>=90?'M V P ':s>=80?'All-Star':s>=70?'Starter':s>=60?'Backup':'Even the best players miss shots sometimes. Keep studying and try again!';
+  app.replaceChildren(el('p',s+' / 100','big'),el('h2',note),el('p',right+' of 20 correct'));
+  if(missed.length){
+    const ul=el('ul','');
+    missed.forEach(m=>ul.append(el('li',Q[m][0]+': '+Q[m][2][Q[m][3]])));
+    app.append(el('h2','Review these'),ul);
+  }
+  const b=el('button','Run it back','go');b.onclick=start;app.append(b);
+}
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const b=app.querySelectorAll('button:not(.go)')[e.key-1];
+  if(b&&!b.disabled)b.click();
+});
+start();
+</script>
+</body>
+</html>
